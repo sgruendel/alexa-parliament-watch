@@ -13,6 +13,7 @@ async function expectRejection(promise, ErrorType, message) {
     } catch (error) {
         expect(error).to.be.instanceOf(ErrorType);
         if (message) expect(error.message).to.include(message);
+        return error;
     }
 }
 
@@ -28,7 +29,7 @@ describe('Abgeordnetenwatch API v2', () => {
     });
 
     it('loads periods, mandates, one mandate, and related lists', async () => {
-        nock(ORIGIN)
+        nock(ORIGIN, { reqheaders: { 'user-agent': api.USER_AGENT } })
             .get('/api/v2/parliament-periods')
             .query({ parliament: 5, range_end: 100 })
             .reply(200, apiResponse([{ id: 161 }]))
@@ -60,11 +61,14 @@ describe('Abgeordnetenwatch API v2', () => {
         nock(ORIGIN)
             .get('/api/v2/candidacies-mandates/bad%2Fid')
             .query({ related_data: 'politician' })
-            .reply(404, apiResponse([]))
+            .reply(404, 'x'.repeat(3000), { 'x-test': 'yes' })
             .get('/api/v2/politicians')
             .reply(200, { meta: { status: 'error', status_message: 'bad filter' }, data: [] });
 
-        await expectRejection(api.getMandate('bad/id'), api.HttpError, 'status 404');
+        const error = await expectRejection(api.getMandate('bad/id'), api.HttpError, 'status 404');
+        expect(error.details.url).to.equal(`${api.API_BASE_URL}candidacies-mandates/bad%2Fid?related_data=politician`);
+        expect(error.details.headers).to.include({ 'x-test': 'yes' });
+        expect(error.details.body).to.have.length(2000);
         await expectRejection(api.getJson('politicians'), api.ApiError, 'bad filter');
     });
 
