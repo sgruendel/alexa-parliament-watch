@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/sgruendel/alexa-parliament-watch/actions/workflows/node.js.yaml/badge.svg?branch=master)](https://github.com/sgruendel/alexa-parliament-watch/actions/workflows/node.js.yaml)
 [![Depfu](https://badges.depfu.com/badges/3f045e40f49e9eae0357da52d89cf6fb/count.svg)](https://depfu.com/github/sgruendel/alexa-parliament-watch?project_id=71471)
-[![Node.js 24](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](mise.toml)
+[![Node.js 26](https://img.shields.io/badge/Node.js-26-339933?logo=nodedotjs&logoColor=white)](mise.toml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
 An Alexa skill for profile data, questions and answers, votes, committee memberships, and side jobs of members of
@@ -13,11 +13,11 @@ the current German Bundestag. Data comes from the
 
 - `lambda/` contains the Node.js Lambda application, scripts, and tests.
 - `skill-package/` contains the Alexa manifest, interaction model, and assets.
-- `ask-resources.json` configures ASK CLI deployment with the Node.js 24 Lambda runtime.
+- `ask-resources.json` configures ASK CLI deployment with the Node.js 26 Lambda runtime.
 
 ## Configuration
 
-Install Node.js 24 and ASK CLI with `mise install`. With Mise activated in your shell, commands are run from
+Install Node.js 26 and ASK CLI with `mise install`. With Mise activated in your shell, commands are run from
 `lambda/`; otherwise prefix them with `mise exec --`.
 Copy `.env.example` to `.env` and set `SKILL_ID` for deployment. The deployed Lambda function must provide the
 same environment variable. Offline tests inject a dummy value.

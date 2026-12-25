@@ -1,6 +1,6 @@
 # Testing Abgeordneten Watch
 
-Run `mise install` from the repository root to install Node.js 24 and ASK CLI 2.30.7. This matches the Lambda runtime
+Run `mise install` from the repository root to install Node.js 26 and ASK CLI 2.30.7. This matches the Lambda runtime
 in `ask-resources.json` and pins the deployment CLI. With Mise activated in your shell, run the commands below from
 `lambda/` after `npm ci`; otherwise prefix commands with `mise exec --`.
 
@@ -16,7 +16,7 @@ Offline commands preload `test/env.js`, which sets a dummy skill ID. `test/setup
 cleans up mocks after every test, and reports unconsumed expectations. `npm test` includes unexecuted runtime files
 and enforces the coverage thresholds defined in `lambda/package.json`.
 
-GitHub Actions runs lint and the offline suites on Node.js 24. The API contract workflow runs separately each week
+GitHub Actions runs lint and the offline suites on Node.js 26. The API contract workflow runs separately each week
 or on demand, so an upstream outage does not fail ordinary pull requests.
 
 The Lambda gives all API calls within one Alexa request a shared six-second budget. Before release, regenerate the
