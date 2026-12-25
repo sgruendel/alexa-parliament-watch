@@ -54,6 +54,7 @@ export async function handleDeputyIntent(handlerInput, type) {
         return renderResponse(handlerInput, type, mandate, related);
     } catch (error) {
         logger.error(error.stack || error.toString());
+        if (error.details) logger.error(`Response details: ${JSON.stringify(error.details)}`);
         return handlerInput.responseBuilder.speak(t('NO_RESULT_MESSAGE')).getResponse();
     }
 }

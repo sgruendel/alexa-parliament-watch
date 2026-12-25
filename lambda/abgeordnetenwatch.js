@@ -6,15 +6,32 @@ import { createRequestSignal } from './request-budget.js';
 
 export const API_BASE_URL = 'https://api.abgeordnetenwatch.de/api/v2/';
 export const BUNDESTAG_ID = 5;
+export const USER_AGENT = 'alexa-parliament-watch (+https://github.com/sgruendel/alexa-parliament-watch)';
 
 const httpsAgent = new https.Agent({ keepAlive: true });
 
+const MAX_ERROR_BODY_LENGTH = 2000;
+
 export class HttpError extends Error {
-    constructor(statusCode) {
+    constructor(statusCode, details = {}) {
         super(`Abgeordnetenwatch request failed with status ${statusCode}`);
         this.name = 'HttpError';
         this.statusCode = statusCode;
+        this.details = details;
     }
+}
+
+/** Capture the final URL, headers without cookies, and a truncated body of a failed response for diagnostics. */
+async function errorDetails(requestedUrl, response) {
+    let body;
+    try {
+        body = (await response.text()).slice(0, MAX_ERROR_BODY_LENGTH);
+    } catch (error) {
+        body = `<unreadable: ${error.message}>`;
+    }
+    const headers = Object.fromEntries(response.headers);
+    delete headers['set-cookie'];
+    return { url: response.url, ...(response.redirected && { requestedUrl }), headers, body };
 }
 
 export class ApiError extends Error {
@@ -36,12 +53,13 @@ function queryString(query) {
 export async function getJson(path, query = {}, { signal = createRequestSignal() } = {}) {
     signal.throwIfAborted();
     const suffix = queryString(query);
-    const response = await fetch(API_BASE_URL + path + (suffix ? `?${suffix}` : ''), {
+    const url = API_BASE_URL + path + (suffix ? `?${suffix}` : '');
+    const response = await fetch(url, {
         agent: httpsAgent,
-        headers: { accept: 'application/json' },
+        headers: { accept: 'application/json', 'user-agent': USER_AGENT },
         signal,
     });
-    if (!response.ok) throw new HttpError(response.status);
+    if (!response.ok) throw new HttpError(response.status, await errorDetails(url, response));
 
     const body = await response.json();
     if (body?.meta?.status !== 'ok' || body.data === undefined) {
