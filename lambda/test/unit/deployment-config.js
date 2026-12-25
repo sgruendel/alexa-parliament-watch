@@ -22,6 +22,7 @@ describe('deployment configuration', function () {
             'arn:aws:lambda:eu-west-1:467353799488:function:parliamentWatch',
         );
         expect(skillManifest.manifest.apis.custom.endpoint.uri).to.equal(lambdaArn);
+        expect(askResources.profiles.default.code.default.src).to.equal('./dist/lambda');
         expect(packageJson.scripts['lambda:deploy']).to.include('--function-name parliamentWatch');
     });
 });

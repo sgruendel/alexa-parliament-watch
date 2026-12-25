@@ -61,15 +61,26 @@ describe('Abgeordnetenwatch API v2', () => {
         nock(ORIGIN)
             .get('/api/v2/candidacies-mandates/bad%2Fid')
             .query({ related_data: 'politician' })
-            .reply(404, 'x'.repeat(3000), { 'x-test': 'yes' })
+            .reply(404, 'x'.repeat(3000), { 'x-test': 'yes', 'set-cookie': 'id=secret' })
             .get('/api/v2/politicians')
             .reply(200, { meta: { status: 'error', status_message: 'bad filter' }, data: [] });
 
         const error = await expectRejection(api.getMandate('bad/id'), api.HttpError, 'status 404');
         expect(error.details.url).to.equal(`${api.API_BASE_URL}candidacies-mandates/bad%2Fid?related_data=politician`);
         expect(error.details.headers).to.include({ 'x-test': 'yes' });
+        expect(error.details.headers).to.not.have.property('set-cookie');
+        expect(error.details).to.not.have.property('requestedUrl');
         expect(error.details.body).to.have.length(2000);
         await expectRejection(api.getJson('politicians'), api.ApiError, 'bad filter');
+    });
+
+    it('reports the final URL when a redirected request fails', async () => {
+        nock(ORIGIN).get('/api/v2/votes').reply(307, '', { location: 'https://other.example/votes' });
+        nock('https://other.example').get('/votes').reply(403, 'blocked');
+
+        const error = await expectRejection(api.getJson('votes'), api.HttpError, 'status 403');
+        expect(error.details.url).to.equal('https://other.example/votes');
+        expect(error.details.requestedUrl).to.equal(`${api.API_BASE_URL}votes`);
     });
 
     it('rejects invalid entity shapes', async () => {

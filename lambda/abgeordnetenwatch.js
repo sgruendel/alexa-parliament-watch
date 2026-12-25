@@ -21,15 +21,17 @@ export class HttpError extends Error {
     }
 }
 
-/** Capture URL, headers, and a truncated body of a failed response for diagnostics. */
-async function errorDetails(url, response) {
+/** Capture the final URL, headers without cookies, and a truncated body of a failed response for diagnostics. */
+async function errorDetails(requestedUrl, response) {
     let body;
     try {
         body = (await response.text()).slice(0, MAX_ERROR_BODY_LENGTH);
     } catch (error) {
         body = `<unreadable: ${error.message}>`;
     }
-    return { url, headers: Object.fromEntries(response.headers), body };
+    const headers = Object.fromEntries(response.headers);
+    delete headers['set-cookie'];
+    return { url: response.url, ...(response.redirected && { requestedUrl }), headers, body };
 }
 
 export class ApiError extends Error {

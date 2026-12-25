@@ -61,5 +61,6 @@ typings/
 .next
 
 # Deployment and local ASK CLI state
+/dist/
 .ask/
 *.zip
