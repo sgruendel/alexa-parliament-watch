@@ -5,7 +5,7 @@ import { handler } from '../../index.js';
 import { apiResponse, mandate } from '../fixtures.js';
 import { intentRequest, launchRequest, resolvedSlot, sessionEndedRequest, speech } from '../helpers/alexa.js';
 
-const ORIGIN = 'https://www.abgeordnetenwatch.de';
+const ORIGIN = 'https://api.abgeordnetenwatch.de';
 const context = { getRemainingTimeInMillis: () => 10_000 };
 
 function mockMandate() {

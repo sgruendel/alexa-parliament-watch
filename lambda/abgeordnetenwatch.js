@@ -4,7 +4,7 @@ import fetch from 'node-fetch';
 
 import { createRequestSignal } from './request-budget.js';
 
-export const API_BASE_URL = 'https://www.abgeordnetenwatch.de/api/v2/';
+export const API_BASE_URL = 'https://api.abgeordnetenwatch.de/api/v2/';
 export const BUNDESTAG_ID = 5;
 
 const httpsAgent = new https.Agent({ keepAlive: true });

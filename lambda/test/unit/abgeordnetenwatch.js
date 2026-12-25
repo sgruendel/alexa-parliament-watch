@@ -4,7 +4,7 @@ import nock from 'nock';
 import * as api from '../../abgeordnetenwatch.js';
 import { apiResponse, mandate } from '../fixtures.js';
 
-const ORIGIN = 'https://www.abgeordnetenwatch.de';
+const ORIGIN = 'https://api.abgeordnetenwatch.de';
 
 async function expectRejection(promise, ErrorType, message) {
     try {

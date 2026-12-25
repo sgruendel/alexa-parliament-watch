@@ -14,7 +14,6 @@ export const mandate = {
             party: { id: 2, label: 'CDU' },
             statistic_questions: 438,
             statistic_questions_answered: null,
-            abgeordnetenwatch_url: 'https://www.abgeordnetenwatch.de/profile/friedrich-merz',
         },
     },
 };
